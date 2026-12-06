@@ -12,6 +12,7 @@
       padding: 16px;
       background: #f4f6fb;
       color: #161925;
+      padding-bottom: 80px; /* Pastki tugma uchun joy */
     }
     .card {
       background: #ffffff;
@@ -57,6 +58,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-secondary:hover { background: #f0f3f7; }
     .add-box {
       display: flex;
       gap: 8px;
@@ -81,6 +83,7 @@
       padding: 0 14px;
       cursor: pointer;
     }
+    .btn-add:hover { background: #4338ca; }
     .task {
       display: flex;
       align-items: center;
@@ -122,12 +125,21 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    .del-btn:hover { color: #ef4444; }
     .empty {
       text-align: center;
       color: #7a8296;
       font-size: 13px;
       padding: 18px 8px;
     }
+    .btn-send-all {
+        width: 100%;
+        background: #22c55e; /* Yashil rang */
+        color: #fff;
+        padding: 12px;
+        margin-top: 14px;
+    }
+    .btn-send-all:hover { background: #16a34a; }
   </style>
 </head>
 <body>
@@ -151,6 +163,8 @@
       <button class="btn-add" id="addBtn">+</button>
     </div>
     <div id="taskList"></div>
+    <!-- YENI TUGMA SHU YERGA QO'SHILDI -->
+    <button class="btn-secondary btn-send-all" id="sendAllBtn">🖅 Jadvalni shaxsiy xabar sifatida yuborish</button>
   </div>
 
   <script>
@@ -268,9 +282,37 @@
       saveTasks();
     };
 
+    // YENI TUGMA FUNKSIYASI
+    document.getElementById("sendAllBtn").onclick = () => {
+      if (!tg) return; // Agar Telegram WebApp bo'lmasa ishlamaydi
+
+      // Hozirgi reja ro'yxatini matnli xabar shakliga keltiramiz
+      let messageText = "<b>📋 Mening Kun Tartibim:</b>\n\n";
+
+      const sorted = [...tasks].sort((a, b) => a.time.localeCompare(b.time));
+      if (sorted.length === 0) {
+          messageText += "Hozircha reja bo‘sh.";
+      } else {
+          sorted.forEach(task => {
+              const status = task.done ? "✅" : "⏳";
+              messageText += `${status} <code>${task.time}</code> — ${task.title}\n`;
+          });
+
+          const total = tasks.length;
+          const doneCount = tasks.filter(t => t.done).length;
+          const pct = Math.round((doneCount / total) * 100);
+          messageText += `\n📊 Bajarildi: ${doneCount} / ${total} (${pct}%)`;
+      }
+
+      // WebApp'dan chiqib, xabarni yuborish ekraniga o'tamiz
+      // Xabar matnini 'query' orqali yuboramiz, foydalanuvchi o'zi 'Send' bosadi.
+      tg.switchInlineQuery(messageText);
+    };
+
     render();
   </script>
 </body>
 </html>
+
 
       
